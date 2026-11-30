@@ -251,6 +251,31 @@ class Sniffer:
                     self.on_packet(pkt_dict)
 
                 packets_sent += 1
+
+                # Periodically simulate a real port scan reconnaissance attack for live demonstration
+                if packets_sent > 0 and packets_sent % 45 == 0:
+                    attacker_ip = "192.168.1.199"
+                    probe_ports = [21, 22, 23, 25, 53, 80, 110, 139, 143, 443, 445, 1433, 3306, 3389, 5432, 8080]
+                    for p_port in probe_ports:
+                        scan_pkt = create_packet_summary(
+                            src_ip=attacker_ip,
+                            dst_ip=local_ip,
+                            protocol="TCP",
+                            src_port=random.randint(45000, 65000),
+                            dst_port=p_port,
+                            size=60,
+                            flags=["SYN"],
+                            src_entity=f"Hostile Port Scanner ({attacker_ip})",
+                            dst_entity=f"Local Host ({local_ip})",
+                            summary=f"Port Scanner ➔ Port {p_port} [SYN Probe]",
+                            app="Port Scanner Probe",
+                        )
+                        self.captured_packets.append(scan_pkt)
+                        if self.monitor:
+                            self.monitor.add(scan_pkt)
+                        if self.on_packet:
+                            self.on_packet(scan_pkt)
+
                 # Realistic packet arrival jitter (50ms - 250ms)
                 time.sleep(random.uniform(0.05, 0.25))
 

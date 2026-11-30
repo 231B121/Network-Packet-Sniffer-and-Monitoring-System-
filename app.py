@@ -19,6 +19,7 @@ Key Endpoints:
 import io
 import json
 import os
+import random
 import sys
 import tempfile
 import time
@@ -26,6 +27,7 @@ from flask import Flask, jsonify, make_response, render_template, request, send_
 
 from monitor import TrafficMonitor
 from sniffer import Sniffer
+from utils.packet_utils import create_packet_summary
 
 
 def is_admin():
@@ -166,6 +168,37 @@ def clear_capture():
     monitor.reset()
     active_sniffer.captured_packets.clear()
     return jsonify({"status": "cleared"})
+
+
+@app.route("/api/simulate-attack", methods=["POST"])
+def simulate_attack():
+    """Simulates a rapid multi-port probe attack to demonstrate Intrusion Detection live."""
+    attacker_ip = "192.168.1.199"
+    victim_ip = "192.168.1.38"
+    probe_ports = [21, 22, 23, 25, 53, 80, 110, 139, 143, 443, 445, 1433, 3306, 3389, 5432, 8080, 8443]
+
+    for port in probe_ports:
+        pkt = create_packet_summary(
+            src_ip=attacker_ip,
+            dst_ip=victim_ip,
+            protocol="TCP",
+            src_port=random.randint(45000, 65000),
+            dst_port=port,
+            size=60,
+            flags=["SYN"],
+            src_entity=f"Hostile Port Scanner ({attacker_ip})",
+            dst_entity="Web Server (Local Host)",
+            summary=f"Port Scanner ➔ Port {port} [SYN Probe]",
+            app="Port Scanner Probe",
+        )
+        monitor.add(pkt)
+        active_sniffer.captured_packets.append(pkt)
+
+    return jsonify({
+        "status": "attack_simulated",
+        "attacker_ip": attacker_ip,
+        "ports_probed": len(probe_ports),
+    })
 
 
 @app.route("/api/packets", methods=["GET"])
