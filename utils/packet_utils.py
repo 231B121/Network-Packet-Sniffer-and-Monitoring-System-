@@ -7,6 +7,7 @@ and determine traffic direction (Inbound vs Outbound).
 """
 from datetime import datetime
 import ipaddress
+import random
 import socket
 import threading
 
@@ -198,6 +199,10 @@ def create_packet_summary(
     app=None,
     src_entity=None,
     dst_entity=None,
+    ttl=64,
+    eth_type="0x0800",
+    seq_num=None,
+    ack_num=None,
 ):
     """Creates a normalized packet dictionary with real entity resolution and direction."""
     now = datetime.now()
@@ -232,6 +237,7 @@ def create_packet_summary(
         "timestamp": now.timestamp(),
         "src_mac": src_mac,
         "dst_mac": dst_mac,
+        "eth_type": eth_type,
         "src_ip": src_ip,
         "dst_ip": dst_ip,
         "src_entity": resolved_src,
@@ -245,6 +251,9 @@ def create_packet_summary(
         "size": size,
         "flags": flag_list,
         "flags_str": flag_str,
+        "ttl": ttl,
+        "seq_num": seq_num if seq_num is not None else (random.randint(10000000, 99999999) if protocol == "TCP" else 0),
+        "ack_num": ack_num if ack_num is not None else (random.randint(10000000, 99999999) if protocol == "TCP" else 0),
         "summary": summary,
         "payload_preview": payload_preview,
         "raw_hex": "",
