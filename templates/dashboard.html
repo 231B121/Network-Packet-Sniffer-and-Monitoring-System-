@@ -852,38 +852,6 @@
       </div>
     </header>
 
-    <!-- 2. Controls & Configuration Toolbar -->
-    <div class="config-card">
-      <div class="config-group">
-        <div class="field-wrap">
-          <label class="field-title">Network Interface</label>
-          <select id="iface-select">
-            <option value="">Auto-detect (All Interfaces)</option>
-          </select>
-        </div>
-
-        <div class="field-wrap">
-          <label class="field-title">BPF Filter Rule</label>
-          <select id="preset-select">
-            <option value="">All Traffic (No Filter)</option>
-            <option value="tcp">TCP Traffic Only</option>
-            <option value="udp">UDP Traffic Only</option>
-            <option value="icmp">Ping (ICMP)</option>
-            <option value="port 80 or port 443">Web Traffic (HTTP &amp; HTTPS)</option>
-            <option value="port 53">DNS Queries</option>
-          </select>
-        </div>
-
-        <div class="field-wrap">
-          <label class="field-title">Execution Mode</label>
-          <select id="mode-select">
-            <option value="simulated" selected>Safe Simulation (Offline Demo Mode)</option>
-            <option value="live">Live Hardware Sniffing (Requires Root)</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
     <!-- 3. Metric KPI Cards Grid (Medium & Clean) -->
     <div class="kpi-grid">
       <div class="kpi-card kpi-border-total">
@@ -1025,22 +993,28 @@
         state.isAdmin = data.is_admin;
 
         const sel = document.getElementById('iface-select');
-        sel.innerHTML = '<option value="">Auto-detect (All Interfaces)</option>';
-        (data.interfaces || []).forEach(iface => {
-          const opt = document.createElement('option');
-          opt.value = iface;
-          opt.textContent = iface;
-          sel.appendChild(opt);
-        });
+        if (sel) {
+          sel.innerHTML = '<option value="">Auto-detect (All Interfaces)</option>';
+          (data.interfaces || []).forEach(iface => {
+            const opt = document.createElement('option');
+            opt.value = iface;
+            opt.textContent = iface;
+            sel.appendChild(opt);
+          });
+        }
       } catch (err) {
         console.error('Interfaces fetch error:', err);
       }
     }
 
     async function startCapture() {
-      const iface = document.getElementById('iface-select').value;
-      const filter = document.getElementById('preset-select').value;
-      const mode = document.getElementById('mode-select').value;
+      const ifaceEl = document.getElementById('iface-select');
+      const filterEl = document.getElementById('preset-select');
+      const modeEl = document.getElementById('mode-select');
+
+      const iface = ifaceEl ? ifaceEl.value : null;
+      const filter = filterEl ? filterEl.value : null;
+      const mode = modeEl ? modeEl.value : (state.isAdmin ? 'live' : 'simulated');
 
       const payload = {
         iface: iface || null,
