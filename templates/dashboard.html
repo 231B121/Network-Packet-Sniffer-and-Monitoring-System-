@@ -852,6 +852,9 @@
       </div>
     </header>
 
+    <!-- Security Alerts Container (Shows when suspicious activity is detected) -->
+    <div id="alerts-container" style="display:none; margin-bottom: 14px; width: 100%;"></div>
+
     <!-- 3. Metric KPI Cards Grid (Medium & Clean) -->
     <div class="kpi-grid">
       <div class="kpi-card kpi-border-total">
@@ -1133,6 +1136,33 @@
         document.getElementById('kpi-in-pkts').textContent = `${inPkts.toLocaleString()} frames received`;
         document.getElementById('kpi-out-bytes').textContent = s.outgoing_bytes_formatted || '0 B';
         document.getElementById('kpi-out-pkts').textContent = `${outPkts.toLocaleString()} frames sent`;
+
+        // Render Security Alerts if any suspicious activity is detected
+        const alertBox = document.getElementById('alerts-container');
+        if (alertBox) {
+          if (s.alerts && s.alerts.length > 0) {
+            const latest = s.alerts[s.alerts.length - 1];
+            alertBox.style.display = 'block';
+            alertBox.innerHTML = `
+              <div style="background:#fef2f2; border:1px solid #fca5a5; border-left:5px solid #dc2626; border-radius:8px; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 1px 3px rgba(0,0,0,0.05);">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span style="font-size:22px;">🚨</span>
+                  <div>
+                    <div style="font-weight:800; color:#b91c1c; font-size:13px; text-transform:uppercase; letter-spacing:0.04em;">
+                      Security Warning: ${latest.type || 'Suspicious Activity'}
+                    </div>
+                    <div style="font-size:13px; color:#450a0a; margin-top:2px;">
+                      Probing Source: <strong>${latest.src_ip}</strong> &bull; ${latest.detail} (${latest.time})
+                    </div>
+                  </div>
+                </div>
+                <button onclick="document.getElementById('alerts-container').style.display='none'" style="background:transparent; border:none; font-size:20px; line-height:1; cursor:pointer; color:#991b1b; padding:4px 8px;" title="Dismiss">&times;</button>
+              </div>
+            `;
+          } else {
+            alertBox.style.display = 'none';
+          }
+        }
       } catch (err) {
         console.error('Stats poll error:', err);
       }
